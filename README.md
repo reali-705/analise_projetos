@@ -1,0 +1,113 @@
+# Modelagem UML — B&J Distribuidora
+
+Repositório dedicado à modelagem comportamental e de processos do sistema **B&J Distribuidora** (gestão de estoque, orçamentos, vendas, entregas e controle de acesso), implementado sob a abordagem **Diagrams as Code** utilizando **PlantUML** e automação de build via **GitHub Actions**.
+
+## Arquitetura e Estrutura de Diretórios
+
+O projeto adota uma estrutura modular separando o código-fonte dos diagramas (`diagramas/`), os estilos compartilhados (`_estilos.puml`) e os artefatos visuais gerados automaticamente (`assets/`):
+
+```text
+analise_projetos/
+├── .github/
+│   └── workflows/
+│       └── gerar-diagramas.yml      # Pipeline CI/CD para renderização automática
+├── assets/                          # Imagens geradas a partir dos diagramas PlantUML (PNG/SVG) no mesmo layout de diagramas/
+├── diagramas/
+│   ├── _estilos.puml                # Identidade visual global, cores, raias e estereótipos
+│   ├── atividades/                  # Fluxos de processos de negócio (UML Activity Diagrams)
+│   │   ├── cadastro.puml
+│   │   ├── entregas.puml
+│   │   ├── estoque.puml
+│   │   ├── estoque-sub.puml
+│   │   └── vendas.puml
+│   └── estados/                     # Ciclos de vida de entidades (UML State Machine Diagrams)
+└── README.md
+
+```
+
+### Por que essa estrutura?
+
+* **Modularidade e Rastreabilidade no Git:** Cada fluxo de negócio reside em seu próprio arquivo `.puml`. Isso evita arquivos monolíticos, gera *diffs* cirúrgicos a cada commit e isola responsabilidades por domínio (`cadastro`, `estoque`, `vendas`, `entregas`).
+* **Centralização Visual (`_estilos.puml`):** Todas as configurações de paleta, alinhamento, raias (*swimlanes*) e destaque de subatividades (`<<subatividade>>`) são herdadas via `!include ../_estilos.puml`, garantindo consistência gráfica em todo o repositório sem duplicação de código.
+* **Automação de Build (`assets/`):** Como o GitHub não renderiza arquivos `.puml` nativamente no Markdown, o workflow do GitHub Actions monitora alterações em `diagramas/**/*.puml`, compila os gráficos com PlantUML + Graphviz e versiona as imagens atualizadas em `assets/`, mantendo a documentação sempre sincronizada.
+
+---
+
+## Etapa 1: Diagramas de Atividades
+
+Os diagramas abaixo modelam os fluxos operacionais e regras de decisão do sistema, divididos por raias de responsabilidade e utilizando subatividades para encapsular rotinas reutilizáveis.
+
+### 1. Movimentação de Estoque
+
+* **Código-fonte:** [`estoque.puml`](diagramas/atividades/estoque.puml) | [`estoque-sub.puml`](diagramas/atividades/estoque-sub.puml)
+* **Operações:** Trata **reservar**, **liberar reserva**, **adicionar** e **retirar** a partir do tipo de movimentação informado pelo gestor.
+* **Reposição:** Quando falta estoque na reserva, o gestor pode solicitar reposição externa ao fornecedor e prosseguir após o abastecimento.
+
+> **Nota:** O bloco destacado em **Processar Entrada de Estoque** indica uma subatividade reutilizada tanto na reposição quanto na adição direta;  
+> consulte [`estoque-sub.puml`](diagramas/atividades/estoque-sub.puml) para ver os passos detalhados dessa subatividade.
+
+<details>
+<summary>Visualizar Diagrama — Movimentar Estoque</summary>
+
+![Diagrama de Atividades - Movimentar Estoque](assets/atividades/estoque.png)
+
+</details>
+
+<details>
+<summary>Visualizar Subatividade — Processar Entrada de Estoque</summary>
+
+![Subatividade - Processar Entrada de Estoque](assets/atividades/estoque-sub.png)
+
+</details>
+
+### 2. Orçamento e Fechamento de Venda
+
+* **Código-fonte:** [`vendas.puml`](diagramas/atividades/vendas.puml)
+* **Disponibilidade e Desconto:** Verifica o estoque (com opção de reposição externa), registra reserva, aplica desconto se houver e envia o orçamento ao cliente.
+* **Prazo e Faturamento:** Exige aceite em até 6 meses (cancelando e liberando reserva se expirar/recusar) e, após o aceite, registra o pagamento antes de emitir a nota fiscal.
+
+> **Nota:** O destaque em **Liberar reserva de estoque** indica uma subatividade acionada quando o orçamento não é aceito ou expira após 6 meses;  
+> consulte [`estoque.puml`](diagramas/atividades/estoque.puml) no ramo `[liberar reserva]` para entender como o saldo reservado retorna ao estoque.
+
+<details>
+<summary>Visualizar Diagrama — Orçamento e Fechamento de Venda</summary>
+
+![Diagrama de Atividades - Orçamento e Fechamento de Venda](assets/atividades/vendas.png)
+
+</details>
+
+### 3. Fila de Vendas e Entregas
+
+* **Código-fonte:** [`entregas.puml`](diagramas/atividades/entregas.puml)
+* **Organização da Fila:** O gestor consulta as vendas concluídas, ordena por data e prioridade e seleciona o próximo pedido.
+* **Despacho:** Se houver entregador disponível, move o pedido para a subfila do entregador até a entrega e confirmação de encerramento; caso contrário, mantém na fila principal.
+
+> **Nota:** Este fluxo parte das vendas já concluídas em [`vendas.puml`](diagramas/atividades/vendas.puml) (após pagamento e emissão da nota fiscal).
+
+<details>
+<summary>Visualizar Diagrama — Fila de Vendas e Entregas</summary>
+
+![Diagrama de Atividades - Fila de Vendas e Entregas](assets/atividades/entregas.png)
+
+</details>
+
+### 4. Cadastro e Aprovação de Usuários
+
+* **Código-fonte:** [`cadastro.puml`](diagramas/atividades/cadastro.puml)
+* **Solicitação:** O cliente preenche os dados e o perfil desejado no formulário e envia a solicitação.
+* **Validação e Retorno:** Gestor ou vendedor valida os dados para ativar o acesso com permissões ou registrar a recusa, notificando o cliente ao final.
+
+> **Nota:** Caso deseje acompanhar como o usuário passa a atuar nos processos comerciais, veja [`vendas.puml`](diagramas/atividades/vendas.puml).
+
+<details>
+<summary>Visualizar Diagrama — Cadastro e Aprovação de Usuários</summary>
+
+![Diagrama de Atividades - Cadastro e Aprovação de Usuários](assets/atividades/cadastro.png)
+
+</details>
+
+---
+
+## Etapa 2: Diagramas de Estados
+
+*Em desenvolvimento — modelagem dos ciclos de vida e transições de estado das entidades principais (`orcamento.puml` e `pedido.puml`).*
