@@ -1,0 +1,25 @@
+@startuml cadastro
+!include ../_estilos.puml
+title Diagrama de Atividades - Cadastro e Aprovação de Usuários (B&J Distribuidora)
+
+|Cliente|
+start
+:Acessar formulário de cadastro;
+:Preencher dados pessoais e perfil desejado;
+:Submeter solicitação de cadastro;
+
+|Gestor, Vendedor|
+:Receber solicitação de cadastro pendente;
+:Validar dados e documentação informada;
+-> [dados válidos e aprovados?];
+if () then ([sim])
+  :Definir permissões e perfil de acesso;
+  :Ativar conta do usuário no sistema;
+else ([não])
+  :Registrar motivo da recusa;
+  :Rejeitar solicitação de cadastro;
+endif
+|Cliente|
+:Receber notificação de \n aprovação ou recusa do cadastro;
+stop
+@enduml

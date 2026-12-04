@@ -1,7 +1,6 @@
 @startuml estoque-sub
-title Subatividade - Processar Entrada de Estoque
-
 !include ../_estilos.puml
+title Subatividade - Processar Entrada de Estoque
 
 |Estoque|
 start
