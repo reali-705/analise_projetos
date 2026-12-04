@@ -1,0 +1,42 @@
+@startuml vendas
+!include ../_estilos.puml
+title Diagrama de Atividades - Orçamento e Fechamento de Venda (B&J Distribuidora)
+
+|Cliente|
+start
+:Solicitar orçamento;
+
+|Gestor|
+:Verificar estoque e valores;
+
+if () then ([estoque suficiente])
+else ([estoque insuficiente])
+  if () then ([solicitar reposição])
+    :Solicitar reposição ao fornecedor\n(externo);
+    :Atualizar estoque após reposição;
+  else ([não prosseguir])
+    :Cancelar orçamento;
+    stop
+  endif
+endif
+
+:Registrar reserva de estoque;
+:Enviar orçamento ao cliente;
+-> [orçamento aceito?\n(prazo de 6 meses)];
+
+|Cliente|
+if () then ([aceito])
+  :Confirmar aceite do orçamento;
+else ([não aceito / expirado])
+  :Cancelar orçamento;
+  :Liberar reserva de estoque; <<subatividade>>
+  :Solicitar novo orçamento;
+  stop
+endif
+
+|Gestor|
+:Registrar pagamento efetuado;
+:Emitir nota fiscal;
+:Concluir venda;
+stop
+@enduml
