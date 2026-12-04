@@ -17,16 +17,16 @@ jobs:
       - name: Checkout do repositório
         uses: actions/checkout@v4
 
-      - name: Instalar Graphviz e PlantUML
+      - name: Instalar Graphviz e baixar PlantUML mais recente
         run: |
           sudo apt-get update
-          sudo apt-get install -y graphviz plantuml
+          sudo apt-get install -y graphviz
+          curl -sSL -f "https://github.com/plantuml/plantuml/releases/latest/download/plantuml.jar" -o plantuml.jar
 
       - name: Gerar imagens em assets/
         run: |
           mkdir -p assets
           for file in diagramas/*/*.puml; do
-            # Ignora arquivos auxiliares iniciados com '_'
             base=$(basename "$file")
             case "$base" in
               _*) continue ;;
@@ -35,7 +35,7 @@ jobs:
             rel_dir=$(dirname "${file#diagramas/}")
             out_dir="assets/$rel_dir"
             mkdir -p "$out_dir"
-            plantuml -tpng -o "$PWD/$out_dir" "$file"
+            java -jar plantuml.jar -tpng -o "$PWD/$out_dir" "$file"
           done
 
       - name: Commit das imagens atualizadas em assets/

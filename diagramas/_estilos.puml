@@ -1,0 +1,58 @@
+' ==========================================
+' Estilos Globais - B&J Distribuidora (UML)
+' ==========================================
+
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 13
+skinparam defaultTextAlignment center
+skinparam dpi 150
+
+skinparam ConditionEndStyle hline
+
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #334155
+skinparam ArrowFontColor #1E293B
+skinparam ArrowFontSize 12
+
+skinparam activity {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+  FontColor #0F172A
+  DiamondBackgroundColor #FEF9C3
+  DiamondBorderColor #CA8A04
+  StartColor #0F172A
+  EndColor #0F172A
+}
+
+skinparam swimlane {
+  BorderColor #94A3B8
+  BorderThickness 1.5
+  TitleBackgroundColor #E2E8F0
+  TitleFontColor #0F172A
+  TitleFontStyle bold
+}
+
+skinparam state {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+  FontColor #0F172A
+  AttributeFontColor #334155
+  AttributeFontSize 12
+}
+
+<style>
+activityDiagram {
+  activity {
+    HorizontalAlignment center
+  }
+  .subatividade {
+    BackgroundColor #EFF6FF
+    LineColor #1D4ED8
+    LineThickness 1.5
+    FontColor #1E3A8A
+    FontStyle bold
+  }
+}
+</style>
