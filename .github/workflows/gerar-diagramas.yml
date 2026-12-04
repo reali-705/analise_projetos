@@ -1,0 +1,49 @@
+name: Gerar Diagramas PlantUML
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "diagramas/**/*.puml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-diagrams:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Instalar Graphviz e PlantUML
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y graphviz plantuml
+
+      - name: Gerar imagens em assets/
+        run: |
+          mkdir -p assets
+          for file in diagramas/*/*.puml; do
+            # Ignora arquivos auxiliares iniciados com '_'
+            base=$(basename "$file")
+            case "$base" in
+              _*) continue ;;
+            esac
+
+            rel_dir=$(dirname "${file#diagramas/}")
+            out_dir="assets/$rel_dir"
+            mkdir -p "$out_dir"
+            plantuml -tpng -o "$PWD/$out_dir" "$file"
+          done
+
+      - name: Commit das imagens atualizadas em assets/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(diagramas): atualiza imagens geradas em assets/"
+            git push
+          fi
