@@ -21,6 +21,11 @@ else ([estoque insuficiente])
 endif
 
 :Registrar reserva de estoque;
+-> [aplicar desconto?];
+if () then ([sim])
+  :Aplicar desconto ao orçamento;
+else ([não])
+endif
 :Enviar orçamento ao cliente;
 -> [orçamento aceito?\n(prazo de 6 meses)];
 
