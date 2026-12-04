@@ -1,0 +1,12 @@
+@startuml estoque-sub
+title Subatividade - Processar Entrada de Estoque
+
+!include ../_estilos.puml
+
+|Estoque|
+start
+:Registrar entrada de estoque;
+:Atualizar saldo do estoque;
+:Verificar valores e custo unitário;
+stop
+@enduml

@@ -1,0 +1,50 @@
+@startuml estoque
+!include ../_estilos.puml
+title Diagrama de Atividades - Movimentar Estoque (B&J Distribuidora)
+
+|Gestor|
+start
+:Iniciar movimentação de estoque;
+:Informar tipo de movimentação, produto e quantidade;
+
+|Estoque|
+-> [tipo de movimentação?];
+switch ()
+case ([reservar])
+  :Buscar estoque e verificar disponibilidade;
+  if () then ([quantidade indisponível])
+    :Exibir alerta de estoque negativo;
+    if () then ([solicitar reposição])
+      |Gestor|
+      :Solicitar reposição ao fornecedor;
+      |Estoque|
+      -> [fornecedor abastece];
+      :Processar Entrada de Estoque; <<subatividade>>
+    else ([não repor])
+      :Cancelar movimentação;
+      stop
+    endif
+  else ([quantidade disponível])
+  endif
+  :Registrar reserva de estoque;
+case ([liberar reserva])
+  :Localizar reserva ativa;
+  :Estornar quantidade reservada para o saldo disponível;
+case ([adicionar])
+  :Processar Entrada de Estoque; <<subatividade>>
+case ([retirar])
+  :Buscar estoque e verificar disponibilidade;
+  if () then ([saldo suficiente])
+    :Registrar saída de estoque;
+    :Atualizar saldo do estoque;
+  else ([saldo insuficiente])
+    :Exibir alerta de estoque negativo;
+    :Cancelar retirada;
+    stop
+  endif
+endswitch
+
+|Gestor|
+:Confirmar conclusão da movimentação;
+stop
+@enduml
