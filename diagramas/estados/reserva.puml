@@ -1,0 +1,27 @@
+@startuml reserva
+!include ../_estilos.puml
+title Diagrama de Estados - Ciclo de Vida da Reserva de Estoque (B&J Distribuidora)
+
+state "Ativa" as Ativa {
+  Ativa : entry / registrarReservaEstoque(produto_id, quantidade)
+  Ativa : do / manterSaldoBloqueado()
+  Ativa : exit / encerrarVigenciaReserva()
+}
+
+state "Consumida" as Consumida {
+  Consumida : entry / confirmarBaixaEstoqueDefinitiva()
+  Consumida : do / registrarSaidaVenda()
+}
+
+state "Liberada" as Liberada {
+  Liberada : entry / estornarSaldoParaDisponivel()
+  Liberada : do / registrarMotivoLiberacao()
+}
+
+[*] --> Ativa : reservarEstoque(orcamento_id, itens)
+Ativa --> Consumida : confirmarVenda(venda_id) \n [pagamento_confirmado]
+Ativa --> Liberada : cancelarReserva(motivo) \n [orcamento_cancelado_ou_recusado]
+Ativa --> Liberada : expirarPrazoReserva() \n [tempo > 6_meses]
+Consumida --> [*]
+Liberada --> [*]
+@enduml
