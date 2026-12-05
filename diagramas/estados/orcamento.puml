@@ -20,13 +20,13 @@ state "Pendente de Aceite" as Pendente {
   Pendente : exit / encerrarPrazoAceite()
 }
 
-state "Aprovado" as Aprovado {
+state "Aprovado" as Aprovado <<concluido>> {
   Aprovado : entry / registrarAceiteCliente()
   Aprovado : do / prepararGeracaoVenda()
   Aprovado : exit / encaminharParaVenda()
 }
 
-state "Cancelado / Expirado" as Cancelado {
+state "Cancelado / Expirado" as Cancelado <<cancelado>> {
   Cancelado : entry / cancelarReserva()
   Cancelado : do / registrarMotivoEncerramento()
   Cancelado : exit / arquivarOrcamento()

@@ -26,11 +26,11 @@ state "Em Rota de Entrega" as EmEntrega {
   EmEntrega : exit / marcarItemFinalizado()
 }
 
-state "Finalizada" as Finalizada {
+state "Finalizada" as Finalizada <<concluido>> {
   Finalizada : entry / mudarStatusVenda("FINALIZADA")
 }
 
-state "Cancelada" as Cancelada {
+state "Cancelada" as Cancelada <<cancelado>> {
   Cancelada : entry / cancelarReserva()
   Cancelada : do / mudarStatusVenda("CANCELADA")
 }
