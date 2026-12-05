@@ -110,4 +110,53 @@ Os diagramas abaixo modelam os fluxos operacionais e regras de decisão do siste
 
 ## Etapa 2: Diagramas de Estados
 
-*Em desenvolvimento — modelagem dos ciclos de vida e transições de estado das entidades principais (`orcamento.puml` e `pedido.puml`).*
+Os diagramas abaixo modelam os ciclos de vida das entidades centrais do domínio comercial e logístico da **B&J Distribuidora**, explicitando comportamentos internos (`entry/`, `do/`, `exit/`) e transições disparadas por eventos e condições de negócio.
+
+### 1. Ciclo de Vida do Orçamento
+
+* **Código-fonte:** [`orcamento.puml`](diagramas/estados/orcamento.puml)
+* **Estados e Negociação:** Acompanha a proposta desde `Solicitado` e `Em Elaboração` (onde são verificados os itens e gerado o documento PDF) até `Pendente de Aceite`, momento em que o estoque é reservado.
+* **Prazo de Validade (6 Meses) e Encerramento:** Transita para `Aprovado` caso o cliente aceite em até 6 meses, ou encerra em `Cancelado / Expirado` se houver recusa, falta de reposição ou expiração do prazo.
+
+> **Nota:** Ao atingir o estado `Aprovado`, o orçamento serve de gatilho inicial para a geração da venda em [`pedido.puml`](diagramas/estados/pedido.puml); caso encerre em `Cancelado / Expirado`, aciona a liberação do saldo bloqueado refletida em [`reserva.puml`](diagramas/estados/reserva.puml).
+
+<details>
+<summary>Visualizar Diagrama — Ciclo de Vida do Orçamento</summary>
+
+![Diagrama de Estados - Ciclo de Vida do Orçamento](assets/estados/orcamento.png)
+
+</details>
+
+---
+
+### 2. Ciclo de Vida da Reserva de Estoque
+
+* **Código-fonte:** [`reserva.puml`](diagramas/estados/reserva.puml)
+* **Bloqueio de Saldo (`Ativa`):** Inicia quando o orçamento entra em fase de envio ao cliente (`reservarEstoque`), mantendo a quantidade bloqueada enquanto a proposta aguarda resposta.
+* **Destino do Saldo (`Consumida` ou `Liberada`):** Converte-se em `Consumida` com baixa definitiva após a confirmação de pagamento da venda, ou retorna ao saldo disponível como `Liberada` em caso de recusa, cancelamento ou expiração após 6 meses.
+
+> **Nota:** Este ciclo detalha o comportamento do saldo reservado durante o processo de [`estoque.puml`](diagramas/atividades/estoque.puml) (`[reservar]` e `[liberar reserva]`) e sincroniza a vigência do orçamento com o fechamento da venda.
+
+<details>
+<summary>Visualizar Diagrama — Ciclo de Vida da Reserva de Estoque</summary>
+
+![Diagrama de Estados - Ciclo de Vida da Reserva de Estoque](assets/estados/reserva.png)
+
+</details>
+
+---
+
+### 3. Ciclo de Vida da Venda / Pedido
+
+* **Código-fonte:** [`pedido.puml`](diagramas/estados/pedido.puml)
+* **Faturamento:** Inicia em `Criada` a partir do orçamento aprovado, avança para `Paga / Aprovada` após confirmação do pagamento e segue para `Faturada (Na Fila Logística)` com a emissão da nota fiscal.
+* **Logística e Encerramento:** Entra em `Em Rota de Entrega` ao ser atribuída a um entregador e conclui em `Finalizada` após confirmação da entrega (ou `Cancelada` caso seja interrompida antes do faturamento).
+
+> **Nota:** Este diagrama consolida a transição entre o fechamento comercial ([`vendas.puml`](diagramas/atividades/vendas.puml)) e o despacho na fila logística ([`entregas.puml`](diagramas/atividades/entregas.puml)), alinhando os métodos das classes `Venda`, `NotaFiscal` e `FilaLogistica`.
+
+<details>
+<summary>Visualizar Diagrama — Ciclo de Vida da Venda / Pedido</summary>
+
+![Diagrama de Estados - Ciclo de Vida da Venda / Pedido](assets/estados/pedido.png)
+
+</details>
