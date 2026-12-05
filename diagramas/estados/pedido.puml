@@ -1,0 +1,47 @@
+@startuml pedido
+!include ../_estilos.puml
+title Diagrama de Estados - Ciclo de Vida da Venda / Pedido (B&J Distribuidora)
+
+state "Criada" as Criada {
+  Criada : entry / mudarStatusVenda("CRIADA")
+  Criada : do / aguardarPagamento(modalidadePagamento)
+  Criada : exit / validarPagamento()
+}
+
+state "Paga / Aprovada" as Paga {
+  Paga : entry / mudarStatusVenda("PAGA")
+  Paga : do / prepararEmissaoNF()
+  Paga : exit / registrarConclusao()
+}
+
+state "Faturada (Na Fila Logística)" as Faturada {
+  Faturada : entry / gerarDadosNF()
+  Faturada : do / aguardarAtribuicaoEntregador()
+  Faturada : exit / atribuirEntregador(entregador_referencia)
+}
+
+state "Em Rota de Entrega" as EmEntrega {
+  EmEntrega : entry / atualizarFila(FilaLogistica)
+  EmEntrega : do / realizarTransporte()
+  EmEntrega : exit / marcarItemFinalizado()
+}
+
+state "Finalizada" as Finalizada {
+  Finalizada : entry / mudarStatusVenda("FINALIZADA")
+}
+
+state "Cancelada" as Cancelada {
+  Cancelada : entry / cancelarReserva()
+  Cancelada : do / mudarStatusVenda("CANCELADA")
+}
+
+[*] --> Criada : gerarVenda(orcamento_referencia)
+Criada --> Paga : registrarPagamento(venda) [pagamento_confirmado]
+Criada --> Cancelada : cancelarVenda(motivo)
+Paga --> Faturada : emitirNotaFiscal(orcamento)
+Paga --> Cancelada : cancelarVenda(motivo) [antes_da_nf]
+Faturada --> EmEntrega : atribuirEntregador(entregador)
+EmEntrega --> Finalizada : marcarItemFinalizado()
+Finalizada --> [*]
+Cancelada --> [*]
+@enduml
