@@ -1,0 +1,44 @@
+@startuml orcamento
+!include ../_estilos.puml
+title Diagrama de Estados - Ciclo de Vida do Orçamento (B&J Distribuidora)
+
+state "Solicitado" as Solicitado {
+  Solicitado : entry / registrarSolicitacao(cliente, itens)
+  Solicitado : do / aguardarAnaliseGestor()
+  Solicitado : exit / iniciarElaboracao()
+}
+
+state "Em Elaboração" as Elaboracao {
+  Elaboracao : entry / carregarItensEPrecos()
+  Elaboracao : do / verificarEstoqueECalcularValores()
+  Elaboracao : exit / gerarDocumentoPDF()
+}
+
+state "Pendente de Aceite" as Pendente {
+  Pendente : entry / reservarEstoque()
+  Pendente : do / aguardarRespostaCliente()
+  Pendente : exit / encerrarPrazoAceite()
+}
+
+state "Aprovado" as Aprovado {
+  Aprovado : entry / registrarAceiteCliente()
+  Aprovado : do / prepararGeracaoVenda()
+  Aprovado : exit / encaminharParaVenda()
+}
+
+state "Cancelado / Expirado" as Cancelado {
+  Cancelado : entry / cancelarReserva()
+  Cancelado : do / registrarMotivoEncerramento()
+  Cancelado : exit / arquivarOrcamento()
+}
+
+[*] --> Solicitado : solicitarOrcamento(cliente, itens)
+Solicitado --> Elaboracao : analisarOrcamento(orcamento_id)
+Elaboracao --> Pendente : enviarOrcamento(cliente) \n [estoque_disponivel]
+Elaboracao --> Cancelado : cancelarOrcamento() \n [sem_reposicao]
+Pendente --> Aprovado : aceitarOrcamento(cliente) \n [prazo <= 6_meses]
+Pendente --> Cancelado : expirarOrcamento() \n [tempo > 6_meses]
+Pendente --> Cancelado : recusarOrcamento(cliente)
+Aprovado --> [*]
+Cancelado --> [*]
+@enduml
