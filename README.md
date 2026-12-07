@@ -10,19 +10,33 @@ O projeto adota uma estrutura modular separando o código-fonte dos diagramas (`
 analise_projetos/
 ├── .github/
 │   └── workflows/
-│       └── gerar-diagramas.yml      # Pipeline CI/CD para renderização automática
-├── assets/                          # Imagens geradas a partir dos diagramas PlantUML (PNG/SVG) no mesmo layout de diagramas/
+│       └── gerar-diagramas.yml
+├── assets/
+│   ├── atividades/
+│   │   ├── cadastro.png
+│   │   ├── entregas.png
+│   │   ├── estoque.png
+│   │   ├── estoque-sub.png
+│   │   └── vendas.png
+│   ├── estados/
+│   │   ├── orcamento.png
+│   │   ├── pedido.png
+│   │   └── reserva.png
+│   └── classes.png
 ├── diagramas/
-│   ├── _estilos.puml                # Identidade visual global, cores, raias e estereótipos
-│   ├── atividades/                  # Fluxos de processos de negócio (UML Activity Diagrams)
+│   ├── _estilos.puml
+│   ├── atividades/
 │   │   ├── cadastro.puml
 │   │   ├── entregas.puml
 │   │   ├── estoque.puml
 │   │   ├── estoque-sub.puml
 │   │   └── vendas.puml
-│   └── estados/                     # Ciclos de vida de entidades (UML State Machine Diagrams)
+│   ├── estados/
+│   │   ├── orcamento.puml
+│   │   ├── pedido.puml
+│   │   └── reserva.puml
+│   └── classes.puml
 └── README.md
-
 ```
 
 ### Por que essa estrutura?
@@ -30,6 +44,23 @@ analise_projetos/
 * **Modularidade e Rastreabilidade no Git:** Cada fluxo de negócio reside em seu próprio arquivo `.puml`. Isso evita arquivos monolíticos, gera *diffs* cirúrgicos a cada commit e isola responsabilidades por domínio (`cadastro`, `estoque`, `vendas`, `entregas`).
 * **Centralização Visual (`_estilos.puml`):** Todas as configurações de paleta, alinhamento, raias (*swimlanes*) e destaque de subatividades (`<<subatividade>>`) são herdadas via `!include ../_estilos.puml`, garantindo consistência gráfica em todo o repositório sem duplicação de código.
 * **Automação de Build (`assets/`):** Como o GitHub não renderiza arquivos `.puml` nativamente no Markdown, o workflow do GitHub Actions monitora alterações em `diagramas/**/*.puml`, compila os gráficos com PlantUML + Graphviz e versiona as imagens atualizadas em `assets/`, mantendo a documentação sempre sincronizada.
+
+---
+
+## Diagrama de Classes de Referência
+
+* **Código-fonte:** [`classes.puml`](diagramas/classes.puml)
+* **Modelo Estrutural:** Define as entidades, perfis de usuário, interfaces e relacionamentos do domínio da **B&J Distribuidora**, servindo como base estrutural para os diagramas comportamentais do repositório.
+* **Alinhamento:** Fornece a referência de atributos, operações e assinaturas utilizadas na revisão das transições e ações internas dos diagramas de atividades e de estados.
+
+> **Nota:** Este arquivo consolida e adapta o diagrama de classes do grupo para PlantUML a partir do modelo estrutural fornecido.
+
+<details>
+<summary>Visualizar Diagrama — Diagrama de Classes (B&J Distribuidora)</summary>
+
+![Diagrama de Classes - B&J Distribuidora](assets/classes.png)
+
+</details>
 
 ---
 
