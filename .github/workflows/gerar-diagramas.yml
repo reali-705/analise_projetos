@@ -33,7 +33,11 @@ jobs:
             esac
 
             rel_dir=$(dirname "${file#diagramas/}")
-            out_dir="assets/$rel_dir"
+            if [ "$rel_dir" = "." ]; then
+              out_dir="assets"
+            else
+              out_dir="assets/$rel_dir"
+            fi
             mkdir -p "$out_dir"
             java -jar plantuml.jar -tpng -o "$PWD/$out_dir" "$file"
           done
