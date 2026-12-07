@@ -27,9 +27,9 @@ if () then ([sim])
 else ([não])
 endif
 :Enviar orçamento ao cliente;
--> [orçamento aceito?\n(prazo de 6 meses)];
 
 |Cliente|
+-> [orçamento aceito?\n(prazo de 6 meses)];
 if () then ([aceito])
   :Confirmar aceite do orçamento;
 else ([não aceito / expirado])
@@ -41,7 +41,7 @@ endif
 
 |Gestor|
 :Registrar pagamento efetuado;
-:Emitir nota fiscal;
+:Emitir nota fiscal do pedido;
 :Concluir venda;
 stop
 @enduml

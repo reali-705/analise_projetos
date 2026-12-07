@@ -2,7 +2,7 @@
 !include ../_estilos.puml
 title Diagrama de Atividades - Cadastro e Aprovação de Usuários (B&J Distribuidora)
 
-|Cliente|
+|Visitante|
 start
 :Acessar formulário de cadastro;
 :Preencher dados pessoais e perfil desejado;
@@ -19,7 +19,7 @@ else ([não])
   :Registrar motivo da recusa;
   :Rejeitar solicitação de cadastro;
 endif
-|Cliente|
-:Receber notificação de \n aprovação ou recusa do cadastro;
+|Visitante|
+:Receber notificação sobre \n o resultado do cadastro;
 stop
 @enduml

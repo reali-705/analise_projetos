@@ -15,10 +15,10 @@ else ([entregador disponível])
 endif
 
 |Entregador|
-:Visualizar venda na subfila atribuída;
+:Visualizar entrega atribuída na sua fila;
 :Realizar entrega do pedido;
 
 |Gestor|
-:Confirmar encerramento do despacho;
+:Confirmar conclusão da entrega;
 stop
 @enduml

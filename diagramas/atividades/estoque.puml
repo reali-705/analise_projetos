@@ -33,7 +33,7 @@ case ([liberar reserva])
 case ([adicionar])
   :Processar Entrada de Estoque; <<subatividade>>
 case ([retirar])
-  :Buscar estoque e verificar disponibilidade;
+  :Consultar estoque e verifificar saldo para retirada;
   if () then ([saldo suficiente])
     :Registrar saída de estoque;
     :Atualizar saldo do estoque;

@@ -3,36 +3,37 @@
 title Diagrama de Estados - Ciclo de Vida da Venda / Pedido (B&J Distribuidora)
 
 state "Criada" as Criada {
-  Criada : entry / mudarStatusVenda("CRIADA")
+  Criada : entry / mudarStatusPagamento("PENDENTE")
   Criada : do / aguardarPagamento(modalidadePagamento)
-  Criada : exit / validarPagamento()
+  Criada : exit / registrarPagamento(orc, modalidade)
 }
 
 state "Paga / Aprovada" as Paga {
-  Paga : entry / mudarStatusVenda("PAGA")
-  Paga : do / prepararEmissaoNF()
+  Paga : entry / mudarStatusPagamento("PAGO")
+  Paga : do / gerarDadosNF()
   Paga : exit / registrarConclusao()
 }
 
 state "Faturada (Na Fila Logística)" as Faturada {
   Faturada : entry / gerarDadosNF()
   Faturada : do / aguardarAtribuicaoEntregador()
-  Faturada : exit / atribuirEntregador(entregador_referencia)
+  Faturada : exit / atribuirEntregador(ent)
 }
 
 state "Em Rota de Entrega" as EmEntrega {
-  EmEntrega : entry / atualizarFila(FilaLogistica)
-  EmEntrega : do / realizarTransporte()
+  EmEntrega : entry / atualizarFila(fila, novoStatus)
+  EmEntrega : do / aguardarEntrega()
   EmEntrega : exit / marcarItemFinalizado()
 }
 
 state "Finalizada" as Finalizada <<concluido>> {
-  Finalizada : entry / mudarStatusVenda("FINALIZADA")
+  Finalizada : entry / registrarConclusao()
+  Finalizada : do / mudarStatusPagamento("CONCLUIDO")
 }
 
 state "Cancelada" as Cancelada <<cancelado>> {
   Cancelada : entry / cancelarReserva()
-  Cancelada : do / mudarStatusVenda("CANCELADA")
+  Cancelada : do / mudarStatusPagamento("CANCELADO")
 }
 
 [*] --> Criada : gerarVenda(orcamento_referencia)

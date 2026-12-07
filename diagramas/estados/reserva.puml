@@ -3,19 +3,19 @@
 title Diagrama de Estados - Ciclo de Vida da Reserva de Estoque (B&J Distribuidora)
 
 state "Ativa" as Ativa {
-  Ativa : entry / registrarReservaEstoque(produto_id, quantidade)
-  Ativa : do / manterSaldoBloqueado()
-  Ativa : exit / encerrarVigenciaReserva()
+  Ativa : entry / reservarEstoque()
+  Ativa : do / verificarDisponibilidade(qtd)
+  Ativa : exit / atualizarSaldo(qtd, tipo)
 }
 
 state "Consumida" as Consumida {
-  Consumida : entry / confirmarBaixaEstoqueDefinitiva()
-  Consumida : do / registrarSaidaVenda()
+  Consumida : entry / confirmarBaixaReserva(qtd)
+  Consumida : do / atualizarSaldo(qtd, "BAIXA")
 }
 
 state "Liberada" as Liberada {
-  Liberada : entry / estornarSaldoParaDisponivel()
-  Liberada : do / registrarMotivoLiberacao()
+  Liberada : entry / cancelarReserva()
+  Liberada : do / atualizarSaldo(qtd, "ESTORNO")
 }
 
 [*] --> Ativa : reservarEstoque(orcamento_id, itens)

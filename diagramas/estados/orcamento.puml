@@ -3,21 +3,21 @@
 title Diagrama de Estados - Ciclo de Vida do Orçamento (B&J Distribuidora)
 
 state "Solicitado" as Solicitado {
-  Solicitado : entry / registrarSolicitacao(cliente, itens)
+Solicitado : entry / mudarStatus("SOLICITADO")
   Solicitado : do / aguardarAnaliseGestor()
-  Solicitado : exit / iniciarElaboracao()
+  Solicitado : exit / mudarStatus("EM_ELABORACAO")
 }
 
 state "Em Elaboração" as Elaboracao {
-  Elaboracao : entry / carregarItensEPrecos()
-  Elaboracao : do / verificarEstoqueECalcularValores()
+  Elaboracao : entry / mudarStatus("EM_ELABORACAO")
+  Elaboracao : do / verificarDisponibilidade(qtd)
   Elaboracao : exit / gerarDocumentoPDF()
 }
 
 state "Pendente de Aceite" as Pendente {
   Pendente : entry / reservarEstoque()
   Pendente : do / aguardarRespostaCliente()
-  Pendente : exit / encerrarPrazoAceite()
+  Pendente : exit / mudarStatus("ENCERRADO_PRAZO")
 }
 
 state "Aprovado" as Aprovado <<concluido>> {
@@ -35,10 +35,10 @@ state "Cancelado / Expirado" as Cancelado <<cancelado>> {
 [*] --> Solicitado : solicitarOrcamento(cliente, itens)
 Solicitado --> Elaboracao : analisarOrcamento(orcamento_id)
 Elaboracao --> Pendente : enviarOrcamento(cliente) \n [estoque_disponivel]
-Elaboracao --> Cancelado : cancelarOrcamento() \n [sem_reposicao]
+Elaboracao --> Cancelado : cancelarOrcamento(orc) \n [sem_reposicao]
 Pendente --> Aprovado : aceitarOrcamento(cliente) \n [prazo <= 6_meses]
 Pendente --> Cancelado : expirarOrcamento() \n [tempo > 6_meses]
-Pendente --> Cancelado : recusarOrcamento(cliente)
+Pendente --> Cancelado : cancelarReserva()
 Aprovado --> [*]
 Cancelado --> [*]
 @enduml
