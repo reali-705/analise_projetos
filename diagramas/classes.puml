@@ -1,0 +1,212 @@
+@startuml classes
+!include _estilos.puml
+title Diagrama de Classes - B&J Distribuidora
+
+' --- INTERFACES ---
+interface Autenticavel {
+  + autenticar(username: String, senha: String): boolean
+}
+
+interface ICatalogo {
+  + visualizarPaginaInicial(): void
+  + visualizarCatalogo(): void
+  + buscarProduto(filtro: String): List<Produto>
+}
+
+' --- VISITANTE E HIERARQUIA DE USUÁRIOS ---
+class Visitante {
+  + nome: String
+  + solicitarCadastro(dados: Usuario): void
+}
+
+abstract class Usuario {
+  + username: String
+  + email: String
+  - senha: String
+  + perfil: String
+  + statusCadastro: String
+}
+
+class Gestor {
+  + aprovarCadastro(user: Usuario, cli: Cliente): void
+  + gerenciarPerfis(user: Usuario, novoPerfil: String): void
+  + cadastrarFornecedor(forn: Fornecedor): void
+  + buscarFornecedor(filtro: String): List<Fornecedor>
+  + cadastrarProduto(prod: Produto): void
+  + buscarProduto(filtro: String): List<Produto>
+  + precificarProduto(prod: Produto, valor: float): void
+  + cadastrarPrecoFornecedor(pf: PrecoFornecedor): void
+  + cadastrarEstoque(est: Estoque): void
+  + buscarEstoque(filtro: String): List<Estoque>
+  + movimentarEstoque(est: Estoque, qtd: int, tipo: String, valorUnitario: float): void
+  + gerarOrcamento(orc: Orcamento): void
+  + aplicarDesconto(item: ItemOrcamento, desc: float, tipoDesconto: String): void
+  + cancelarOrcamento(orc: Orcamento): void
+  + aprovarOrcamento(orc: Orcamento): void
+  + emitirNotaFiscal(orc: Orcamento): void
+  + registrarPagamento(orc: Orcamento, modalidade: String): Venda
+  + gerenciarFila(fila: FilaLogistica): void
+  + atribuirVenda(fila: FilaLogistica, ent: Entregador): void
+  + visualizarRelatorios(): void
+}
+
+class Vendedor {
+  + aprovarCadastro(user: Usuario, cli: Cliente): void
+  + cadastrarCliente(cli: Cliente): void
+  + buscarProduto(filtro: String): List<Produto>
+  + gerarOrcamento(orc: Orcamento): void
+  + aplicarDesconto(item: ItemOrcamento, desc: float, tipoDesconto: String): void
+  + cancelarOrcamento(orc: Orcamento): void
+}
+
+class Entregador {
+  + atualizarFila(fila: FilaLogistica, novoStatus: String): void
+}
+
+class UsuarioCliente {
+  + solicitarOrcamento(orc: Orcamento): void
+}
+
+' --- CATÁLOGO ---
+class Catalogo {
+  + visualizarPaginaInicial(): void
+  + visualizarCatalogo(): void
+  + buscarProduto(filtro: String): List<Produto>
+}
+
+' --- ENTIDADES BASE ---
+class Cliente {
+  + documento: String
+  + nomeRazaoSocial: String
+  + endereco: String
+  + telefone: String
+  + tipoCliente: String
+  + fidelizado: boolean
+  + getTipoCliente(): String
+}
+
+class Fornecedor {
+  + cnpj: String
+  + razaoSocial: String
+  + email: String
+  + telefone: String
+  + getRazaoSocial(): String
+}
+
+class Produto {
+  + codigo: int
+  + nome: String
+  + descricao: String
+  + imagem: String
+  + categoria: String
+  + unidadeVenda: String
+  + precoFabrica: float
+  + precoVenda: float
+  + ncm: String
+  + calcularPrecoFinal(): float
+}
+
+class PrecoFornecedor {
+  + valorCompra: float
+  + dataAtualizacao: Date
+}
+
+class Estoque {
+  + quantidadeDisponivel: int
+  + quantidadeReservada: int
+  + setor: String
+  + unidadeMedida: String
+  + dataAtualizacao: Date
+  + criarRegistroAutomatico(): void
+  + verificarDisponibilidade(qtd: int): boolean
+  + atualizarSaldo(qtd: int, tipo: String): void
+  + confirmarBaixaReserva(qtd: int): void
+  + alertarEstoqueNegativo(qtdFaltante: int): void
+}
+
+class MovimentacaoEstoque {
+  + tipo: String
+  + quantidade: int
+  + valorTotal: float
+  + dataMovimentacao: Date
+}
+
+' --- ENTIDADES DE VENDA E ORÇAMENTO ---
+class Orcamento {
+  + numeroPedido: int
+  + dataEmissao: Date
+  + validadeDias: int = 5
+  + dataExpiracao: Date
+  + descontoTotal: float
+  + valorTotal: float
+  + status: String
+  + gerarDocumentoPDF(): void
+  + reservarEstoque(): void
+  + cancelarReserva(): void
+  + mudarStatus(novoStatus: String): void
+  + expirarOrcamento(): void
+}
+
+class ItemOrcamento {
+  + quantidade: int
+  + valorUnitario: float
+  + valorDesconto: float
+  + tipoDesconto: String
+  + calcularValorFinalItem(): float
+}
+
+class Venda {
+  + dataVenda: Date
+  + modalidadePagamento: String
+  + statusPagamento: String
+  + registrarConclusao(): void
+  + mudarStatusPagamento(novoStatus: String): void
+}
+
+class NotaFiscal {
+  + numeroNF: int
+  + dataEmissao: Date
+  + observacoes: String
+  + gerarDadosNF(): void
+}
+
+class FilaLogistica {
+  + statusEntrega: String
+  + prioridade: int
+  + dataEntradaFila: Date
+  + marcarItemFinalizado(): void
+  + atribuirEntregador(ent: Entregador): void
+}
+
+' --- HERANÇAS E REALIZAÇÕES ---
+Usuario --|> Visitante
+Usuario ..|> Autenticavel
+Visitante ..> ICatalogo
+Catalogo ..|> ICatalogo
+
+Gestor --|> Usuario
+Vendedor --|> Usuario
+Entregador --|> Usuario
+UsuarioCliente --|> Usuario
+
+' --- RELACIONAMENTOS E MULTIPLICIDADES ---
+UsuarioCliente "0..1" --> "1" Cliente : aponta para
+Catalogo "1" o-- "*" Produto : exibe
+Estoque "1" o-- "1" Produto : controla
+Estoque "1" *-- "*" MovimentacaoEstoque : registra
+
+Produto "1" -- "*" PrecoFornecedor : possui preços
+Fornecedor "1" -- "*" PrecoFornecedor : fornece com preço
+
+Orcamento "1" *-- "1..*" ItemOrcamento : compõe
+ItemOrcamento "*" --> "1" Produto : referencia
+Orcamento "*" --> "1" Cliente : pertence a
+Orcamento "*" --> "0..1" Usuario : gerenciado por
+Orcamento "*" ..> "*" Estoque : reserva / consulta
+Orcamento "1" -- "0..1" NotaFiscal : gera
+
+Venda "0..1" -- "1" Orcamento : origina-se de
+Venda "*" ..> "*" Estoque : efetiva baixa
+FilaLogistica "0..1" -- "1" Venda : contém
+FilaLogistica "*" --> "0..1" Entregador : atribuída a
+@enduml
