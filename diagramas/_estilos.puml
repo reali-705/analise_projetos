@@ -88,6 +88,18 @@ skinparam note {
   FontSize 12
 }
 
+' --- Estilo local para objetos ---
+skinparam object {
+  BackgroundColor $BG_CAIXA
+  BorderColor $BORDA_PADRAO
+  FontColor $TEXTO_PRINCIPAL
+  FontStyle bold
+  AttributeFontColor $TEXTO_SECUNDARIO
+  AttributeFontSize 12
+}
+skinparam defaultTextAlignment left
+skinparam ArrowFontSize 11
+
 ' --- Diagramas de Implantação e Componentes ---
 skinparam node {
   BackgroundColor $BG_CAIXA

@@ -84,6 +84,23 @@ analise_projetos/
 
 ---
 
+## Diagrama de Objetos (Instância de Cenário)
+
+* **Código-fonte:** [`objetos.puml`](diagramas/objetos.puml)
+* **Instantâneo de Execução:** Exemplifica instâncias concretas das classes definidas em [`classes.puml`](diagramas/classes.puml) no momento em que um orçamento aprovado (`orc2045`) origina uma venda paga via PIX (`venda2045`), com nota fiscal emitida (`nf1024`), saldo reservado já baixado no estoque e entrega em rota (`fila1`).
+* **Rastreabilidade de Dados:** Ilustra na prática os valores calculados de itens e descontos, o histórico de movimentações de estoque e os vínculos entre perfis de usuário, cliente e fornecedor.
+
+> **Nota:** Este diagrama representa um corte estático em tempo de execução (*snapshot*) consistente com o estado `Em Rota de Entrega` de [`pedido.puml`](diagramas/estados/pedido.puml) e `Consumida` de [`reserva.puml`](diagramas/estados/reserva.puml).
+
+<details>
+<summary>Visualizar Diagrama — Diagrama de Objetos (B&J Distribuidora)</summary>
+
+![Diagrama de Objetos - B&J Distribuidora](assets/objetos.png)
+
+</details>
+
+---
+
 ## Etapa 1: Diagramas de Atividades
 
 Os diagramas abaixo modelam os fluxos operacionais e regras de decisão do sistema, divididos por raias de responsabilidade e utilizando subatividades para encapsular rotinas reutilizáveis.

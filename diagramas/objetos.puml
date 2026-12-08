@@ -1,0 +1,232 @@
+@startuml objetos
+!include _estilos.puml
+title Diagrama de Objetos - B&J Distribuidora\n(instantâneo: venda paga, nota fiscal emitida e entrega em rota)
+
+' ==========================================================
+' Convenção: "nome : Classe" = objeto concreto.
+' Valores sintéticos (nenhum dado real de pessoa ou empresa).
+' ==========================================================
+
+' --- USUÁRIOS (herdam nome de Visitante e os demais atributos de Usuario) ---
+object "marina : Visitante" as v1 {
+  nome = "Marina Souza"
+}
+
+object "ana : Gestor" as g {
+  nome = "Ana Lima"
+  username = "gestor.ana"
+  email = "ana.lima@bj.example"
+  senha = "(oculta)"
+  perfil = "GESTOR"
+  statusCadastro = "ATIVO"
+}
+
+object "paulo : Vendedor" as vd {
+  nome = "Paulo Mendes"
+  username = "vendedor.paulo"
+  email = "paulo.mendes@bj.example"
+  senha = "(oculta)"
+  perfil = "VENDEDOR"
+  statusCadastro = "ATIVO"
+}
+
+object "carlos : Entregador" as en {
+  nome = "Carlos Nunes"
+  username = "entregador.carlos"
+  email = "carlos.nunes@bj.example"
+  senha = "(oculta)"
+  perfil = "ENTREGADOR"
+  statusCadastro = "ATIVO"
+}
+
+object "roberto : UsuarioCliente" as uc {
+  nome = "Roberto Alves"
+  username = "cliente.roberto"
+  email = "roberto.alves@boacompra.example"
+  senha = "(oculta)"
+  perfil = "CLIENTE"
+  statusCadastro = "ATIVO"
+}
+
+' --- CLIENTE, FORNECEDOR E CATÁLOGO ---
+object "boaCompra : Cliente" as cl {
+  documento = "11.444.777/0001-61"
+  nomeRazaoSocial = "Mercadinho Boa Compra LTDA"
+  endereco = "Rua das Palmeiras, 120"
+  telefone = "(00) 90000-0000"
+  tipoCliente = "PJ"
+  fidelizado = true
+}
+
+object "valeVerde : Fornecedor" as f {
+  cnpj = "11.222.333/0001-81"
+  razaoSocial = "Alimentos Vale Verde LTDA"
+  email = "vendas@valeverde.example"
+  telefone = "(00) 3000-0000"
+}
+
+object "catalogoBJ : Catalogo" as cat
+
+' --- PRODUTOS, PREÇOS DE FORNECEDOR E ESTOQUE ---
+object "arroz : Produto" as p1 {
+  codigo = 101
+  nome = "Arroz Tipo 1 5kg"
+  descricao = "Arroz branco, pacote de 5kg"
+  imagem = "arroz-5kg.png"
+  categoria = "Grãos"
+  unidadeVenda = "UN"
+  precoFabrica = 21.50
+  precoVenda = 28.90
+  ncm = "1006.30.21"
+}
+
+object "feijao : Produto" as p2 {
+  codigo = 102
+  nome = "Feijão Carioca 1kg"
+  descricao = "Feijão carioca, pacote de 1kg"
+  imagem = "feijao-1kg.png"
+  categoria = "Grãos"
+  unidadeVenda = "UN"
+  precoFabrica = 6.10
+  precoVenda = 8.40
+  ncm = "0713.33.19"
+}
+
+object "pfArroz : PrecoFornecedor" as pf1 {
+  valorCompra = 21.50
+  dataAtualizacao = "15/10/2026"
+}
+
+object "pfFeijao : PrecoFornecedor" as pf2 {
+  valorCompra = 6.10
+  dataAtualizacao = "15/10/2026"
+}
+
+object "estArroz : Estoque" as e1 {
+  quantidadeDisponivel = 150
+  quantidadeReservada = 0
+  setor = "A1"
+  unidadeMedida = "UN"
+  dataAtualizacao = "10/11/2026"
+}
+
+object "estFeijao : Estoque" as e2 {
+  quantidadeDisponivel = 80
+  quantidadeReservada = 0
+  setor = "B2"
+  unidadeMedida = "UN"
+  dataAtualizacao = "10/11/2026"
+}
+
+object "mov1 : MovimentacaoEstoque" as m1 {
+  tipo = "ADICIONAR"
+  quantidade = 200
+  valorTotal = 4300.00
+  dataMovimentacao = "20/10/2026"
+}
+
+object "mov2 : MovimentacaoEstoque" as m2 {
+  tipo = "RETIRAR"
+  quantidade = 50
+  valorTotal = 1075.00
+  dataMovimentacao = "10/11/2026"
+}
+
+object "mov3 : MovimentacaoEstoque" as m3 {
+  tipo = "RETIRAR"
+  quantidade = 20
+  valorTotal = 122.00
+  dataMovimentacao = "10/11/2026"
+}
+
+' --- ORÇAMENTO, ITENS, VENDA, NOTA FISCAL E FILA ---
+object "orc2045 : Orcamento" as orc {
+  numeroPedido = 2045
+  dataEmissao = "03/11/2026"
+  validadeDias = 180
+  dataExpiracao = "02/05/2027"
+  descontoTotal = 89.05
+  valorTotal = 1523.95
+  status = "APROVADO"
+}
+
+object "item1 : ItemOrcamento" as i1 {
+  quantidade = 50
+  valorUnitario = 28.90
+  valorDesconto = 5.0
+  tipoDesconto = "PERCENTUAL"
+}
+
+object "item2 : ItemOrcamento" as i2 {
+  quantidade = 20
+  valorUnitario = 8.40
+  valorDesconto = 10.0
+  tipoDesconto = "PERCENTUAL"
+}
+
+object "venda2045 : Venda" as vn {
+  dataVenda = "10/11/2026"
+  modalidadePagamento = "PIX"
+  statusPagamento = "PAGO"
+}
+
+object "nf1024 : NotaFiscal" as nf {
+  numeroNF = 1024
+  dataEmissao = "10/11/2026"
+  observacoes = "Referente ao orçamento 2045"
+}
+
+object "fila1 : FilaLogistica" as fl {
+  statusEntrega = "EM_ROTA"
+  prioridade = 1
+  dataEntradaFila = "10/11/2026"
+}
+
+' ==========================================================
+' LINKS (instâncias das associações do diagrama de classes)
+' ==========================================================
+uc -down- cl : aponta para
+
+cat -down- p1 : exibe
+cat -down- p2 : exibe
+
+e1 -up- p1 : controla
+e2 -up- p2 : controla
+e1 -down- m1 : registra
+e1 -down- m2 : registra
+e2 -down- m3 : registra
+
+pf1 -up- p1 : possui preços
+pf2 -up- p2 : possui preços
+pf1 -- f : fornece com preço
+pf2 -- f : fornece com preço
+
+orc -down- i1 : compõe
+orc -down- i2 : compõe
+i1 -- p1 : referencia
+i2 -- p2 : referencia
+
+orc -- cl : pertence a
+orc -- g : gerenciado por
+orc -- nf : gera
+vn -- orc : origina-se de
+fl -- vn : contém
+fl -- en : atribuída a
+
+' Dependências do diagrama de classes (não são associações; por isso tracejadas)
+vn ..> e1 : efetiva baixa
+vn ..> e2 : efetiva baixa
+v1 ..> cat : consulta via\nICatalogo
+
+' --- Notas explicativas ---
+note bottom of g
+  Usuario é abstrata: seus atributos
+  (e nome, herdado de Visitante) aparecem
+  nos objetos das subclasses.
+end note
+
+note bottom of vd
+  Instância ativa que não participa
+  do cenário capturado (sem link).
+end note
+@enduml
