@@ -1,0 +1,48 @@
+@startuml implantacao
+!include _estilos.puml
+title Diagrama de Implantação - B&J Distribuidora (Sistema de Gestão de Estoque e Distribuição)
+
+
+' ==========================================================
+' Nós (hardware / ambiente de execução) como CLASSES de nós,
+' o que permite multiplicidade nas conexões (Aula 10).
+' ==========================================================
+
+' --- Camada 1: Interface de Usuário (cliente) ---
+node "Dispositivo do Usuário\n<<device>>" as dispositivo {
+  component "Navegador Web\n(computador ou smartphone)" as navegador
+}
+
+' --- Servidor de implantação ---
+node "Servidor de Implantação\n<<device>>" as servidor {
+
+  node "Docker Engine\n<<execution environment>>" as docker {
+
+    ' Camada 1: Interface de Usuário
+    node "Contêiner Interface\n<<container>>" as cInterface {
+      component "Interface de Usuário" as ui
+    }
+
+    ' Camada 2: API de Regras de Negócio
+    node "Contêiner API\n<<container>>\nFastAPI (Python)" as cApi {
+      component "Cadastros e Catálogo" as modCad
+      component "Movimentações e Auditoria" as modMov
+      component "Ordens de Compra e Venda" as modOrd
+      component "Relatórios e Alertas" as modRel
+    }
+
+    ' Camada 3: Banco de Dados Relacional
+    node "Contêiner BD\n<<container>>\nPostgreSQL" as cBanco {
+      database "Banco B&J\n<<database>>" as bd
+    }
+  }
+}
+
+' ==========================================================
+' Conexões entre nós, com estereótipo do protocolo
+' (multiplicidade só entre nós-classe, como na Aula 10)
+' ==========================================================
+dispositivo "*" -down- "1" cInterface : <<HTTPS>>
+cInterface "1" -down- "1" cApi : <<HTTP / REST>>
+cApi "1" -down- "1" cBanco : <<TCP/IP>>
+@enduml

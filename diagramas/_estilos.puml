@@ -88,6 +88,30 @@ skinparam note {
   FontSize 12
 }
 
+' --- Diagramas de Implantação e Componentes ---
+skinparam node {
+  BackgroundColor $BG_CAIXA
+  BorderColor $BORDA_PADRAO
+  FontColor $TEXTO_PRINCIPAL
+}
+
+skinparam component {
+  BackgroundColor $AZUL_BG
+  BorderColor $AZUL_BORDA
+  FontColor $AZUL_TEXTO
+}
+
+skinparam database {
+  BackgroundColor $VERDE_BG
+  BorderColor $VERDE_BORDA
+  FontColor $VERDE_TEXTO
+}
+
+skinparam artifact {
+  BackgroundColor $AMARELO_BG
+  BorderColor $AMARELO_BORDA
+}
+
 ' --- Estilos Avançados (CSS PlantUML) ---
 <style>
 activityDiagram {

@@ -22,7 +22,8 @@ analise_projetos/
 │   │   ├── orcamento.png
 │   │   ├── pedido.png
 │   │   └── reserva.png
-│   └── classes.png
+│   ├── classes.png
+│   └── implantacao.png
 ├── diagramas/
 │   ├── _estilos.puml
 │   ├── atividades/
@@ -35,7 +36,8 @@ analise_projetos/
 │   │   ├── orcamento.puml
 │   │   ├── pedido.puml
 │   │   └── reserva.puml
-│   └── classes.puml
+│   ├── classes.puml
+│   └── implantacao.puml
 └── README.md
 ```
 
@@ -61,6 +63,24 @@ analise_projetos/
 ![Diagrama de Classes - B&J Distribuidora](assets/classes.png)
 
 </details>
+
+---
+
+## Implantação e Infraestrutura
+
+* **Código-fonte:** [`implantacao.puml`](diagramas/implantacao.puml)
+* **Topologia em Contêineres:** Representa o acesso dos clientes (`Dispositivo do Usuário`) via `<<HTTPS>>` ao servidor hospedando o `Docker Engine` com os contêineres de interface (`<<HTTP / REST>>`), API em FastAPI/Python e banco PostgreSQL (`<<TCP/IP>>`).
+* **Módulos da Aplicação:** Agrupa internamente na API os componentes de cadastros/catálogo, movimentações/auditoria, ordens de compra/venda e relatórios/alertas.
+
+> **Nota:** Este diagrama complementa a modelagem estrutural ([`classes.puml`](diagramas/classes.puml)) e comportamental (`atividades/` e `estados/`) ao detalhar o ambiente de execução e os protocolos de comunicação do sistema da **B&J Distribuidora**.
+
+<details>
+<summary>Visualizar Diagrama — Implantação (B&J Distribuidora)</summary>
+
+![Diagrama de Implantação - B&J Distribuidora](assets/implantacao.png)
+
+</details>
+```
 
 ---
 
@@ -95,7 +115,6 @@ Os diagramas abaixo modelam os fluxos operacionais e regras de decisão do siste
 
 * **Código-fonte:** [`vendas.puml`](diagramas/atividades/vendas.puml)
 * **Disponibilidade e Desconto:** Verifica o estoque (com opção de reposição externa), registra reserva, aplica desconto se houver e envia o orçamento ao cliente.
-* **Prazo e Faturamento:** Exige aceite em até 6 meses (cancelando e liberando reserva se expirar/recusar) e, após o aceite, registra o pagamento antes de emitir a nota fiscal.
 * **Validade e Reserva:** Após o envio do orçamento ao cliente, a proposta e a reserva de estoque permanecem ativas por até **5 dias**; caso não haja aceite dentro desse prazo, o orçamento é cancelado automaticamente e o saldo reservado retorna ao estoque disponível (`Liberar reserva de estoque`).
 
 > **Nota:** O prazo de **5 dias** aplica-se à validade comercial do orçamento e ao bloqueio de saldo em estoque, evitando indisponibilidade prolongada de mercadorias; já o período de **6 meses** refere-se exclusivamente à retenção histórica dos registros de orçamentos cancelados ou expirados antes de seu expurgo administrativo.
