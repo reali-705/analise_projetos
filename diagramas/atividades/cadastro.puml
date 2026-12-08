@@ -11,7 +11,7 @@ start
 |Gestor, Vendedor|
 :Receber solicitação de cadastro pendente;
 :Validar dados e documentação informada;
--> [dados válidos e aprovados?];
+-> dados válidos e aprovados?;
 if () then ([sim])
   :Definir permissões e perfil de acesso;
   :Ativar conta do usuário no sistema;
@@ -19,7 +19,8 @@ else ([não])
   :Registrar motivo da recusa;
   :Rejeitar solicitação de cadastro;
 endif
+
 |Visitante|
-:Receber notificação sobre \n o resultado do cadastro;
+:Receber notificação sobre o resultado do cadastro;
 stop
 @enduml

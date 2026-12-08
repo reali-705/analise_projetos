@@ -4,24 +4,23 @@ title Diagrama de Estados - Ciclo de Vida da Reserva de Estoque (B&J Distribuido
 
 state "Ativa" as Ativa {
   Ativa : entry / reservarEstoque()
-  Ativa : do / verificarDisponibilidade(qtd)
-  Ativa : exit / atualizarSaldo(qtd, tipo)
+  Ativa : do / aguardarDefinicaoOrcamento()
 }
 
-state "Consumida" as Consumida {
+state "Consumida" as Consumida <<concluido>> {
   Consumida : entry / confirmarBaixaReserva(qtd)
   Consumida : do / atualizarSaldo(qtd, "BAIXA")
 }
 
-state "Liberada" as Liberada {
+state "Liberada" as Liberada <<cancelado>> {
   Liberada : entry / cancelarReserva()
   Liberada : do / atualizarSaldo(qtd, "ESTORNO")
 }
 
-[*] --> Ativa : reservarEstoque(orcamento_id, itens)
-Ativa --> Consumida : confirmarVenda(venda_id) \n [pagamento_confirmado]
-Ativa --> Liberada : cancelarReserva(motivo) \n [orcamento_cancelado_ou_recusado]
-Ativa --> Liberada : expirarPrazoReserva() \n [tempo > 6_meses]
+[*] --> Ativa : solicitarReserva [estoque_disponivel]
+Ativa --> Consumida : pagamentoConfirmado [venda_aprovada]
+Ativa --> Liberada : reservaCancelada [recusado_ou_cancelado]
+Ativa --> Liberada : prazoExpirado [tempo > 5_dias]
 Consumida --> [*]
 Liberada --> [*]
 @enduml

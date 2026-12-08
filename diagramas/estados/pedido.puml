@@ -4,45 +4,41 @@ title Diagrama de Estados - Ciclo de Vida da Venda / Pedido (B&J Distribuidora)
 
 state "Criada" as Criada {
   Criada : entry / mudarStatusPagamento("PENDENTE")
-  Criada : do / aguardarPagamento(modalidadePagamento)
-  Criada : exit / registrarPagamento(orc, modalidade)
+  Criada : do / aguardarPagamento(modalidade)
 }
 
 state "Paga / Aprovada" as Paga {
   Paga : entry / mudarStatusPagamento("PAGO")
-  Paga : do / gerarDadosNF()
-  Paga : exit / registrarConclusao()
+  Paga : do / confirmarBaixaReserva(qtd)
 }
 
 state "Faturada (Na Fila Logística)" as Faturada {
   Faturada : entry / gerarDadosNF()
   Faturada : do / aguardarAtribuicaoEntregador()
-  Faturada : exit / atribuirEntregador(ent)
 }
 
 state "Em Rota de Entrega" as EmEntrega {
   EmEntrega : entry / atualizarFila(fila, novoStatus)
   EmEntrega : do / aguardarEntrega()
-  EmEntrega : exit / marcarItemFinalizado()
 }
 
 state "Finalizada" as Finalizada <<concluido>> {
-  Finalizada : entry / registrarConclusao()
-  Finalizada : do / mudarStatusPagamento("CONCLUIDO")
+  Finalizada : entry / marcarItemFinalizado()
+  Finalizada : do / registrarConclusao()
 }
 
 state "Cancelada" as Cancelada <<cancelado>> {
-  Cancelada : entry / cancelarReserva()
-  Cancelada : do / mudarStatusPagamento("CANCELADO")
+  Cancelada : entry / mudarStatusPagamento("CANCELADO")
+  Cancelada : do / cancelarReserva()
 }
 
-[*] --> Criada : gerarVenda(orcamento_referencia)
-Criada --> Paga : registrarPagamento(venda) [pagamento_confirmado]
-Criada --> Cancelada : cancelarVenda(motivo)
-Paga --> Faturada : emitirNotaFiscal(orcamento)
-Paga --> Cancelada : cancelarVenda(motivo) [antes_da_nf]
-Faturada --> EmEntrega : atribuirEntregador(entregador)
-EmEntrega --> Finalizada : marcarItemFinalizado()
+[*] --> Criada : registrarPagamento(orc, modalidade)
+Criada --> Paga : pagamentoConfirmado [pagamento_confirmado]
+Criada --> Cancelada : vendaCancelada [antes_do_pagamento]
+Paga --> Faturada : emitirNotaFiscal(orc)
+Paga --> Cancelada : vendaCancelada [estorno_e_liberacao]
+Faturada --> EmEntrega : entregadorAtribuido [entregador_designado]
+EmEntrega --> Finalizada : entregaConcluida
 Finalizada --> [*]
 Cancelada --> [*]
 @enduml

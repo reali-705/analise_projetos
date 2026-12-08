@@ -8,7 +8,7 @@ start
 :Informar tipo de movimentação, produto e quantidade;
 
 |Estoque|
--> [tipo de movimentação?];
+-> tipo de movimentação?;
 switch ()
 case ([reservar])
   :Buscar estoque e verificar disponibilidade;
@@ -18,7 +18,7 @@ case ([reservar])
       |Gestor|
       :Solicitar reposição ao fornecedor;
       |Estoque|
-      -> [fornecedor abastece];
+      -> fornecedor abastece;
       :Processar Entrada de Estoque; <<subatividade>>
     else ([não repor])
       :Cancelar movimentação;
@@ -33,7 +33,7 @@ case ([liberar reserva])
 case ([adicionar])
   :Processar Entrada de Estoque; <<subatividade>>
 case ([retirar])
-  :Consultar estoque e verifificar saldo para retirada;
+  :Consultar estoque e verificar saldo para retirada;
   if () then ([saldo suficiente])
     :Registrar saída de estoque;
     :Atualizar saldo do estoque;

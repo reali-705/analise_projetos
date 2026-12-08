@@ -3,8 +3,8 @@
 title Diagrama de Estados - Ciclo de Vida do Orçamento (B&J Distribuidora)
 
 state "Solicitado" as Solicitado {
-Solicitado : entry / mudarStatus("SOLICITADO")
-  Solicitado : do / aguardarAnaliseGestor()
+  Solicitado : entry / mudarStatus("SOLICITADO")
+  Solicitado : do / aguardarElaboracao()
   Solicitado : exit / mudarStatus("EM_ELABORACAO")
 }
 
@@ -17,28 +17,25 @@ state "Em Elaboração" as Elaboracao {
 state "Pendente de Aceite" as Pendente {
   Pendente : entry / reservarEstoque()
   Pendente : do / aguardarRespostaCliente()
-  Pendente : exit / mudarStatus("ENCERRADO_PRAZO")
+  Pendente : exit / mudarStatus("AGUARDANDO_APROVACAO")
 }
 
 state "Aprovado" as Aprovado <<concluido>> {
-  Aprovado : entry / registrarAceiteCliente()
-  Aprovado : do / prepararGeracaoVenda()
-  Aprovado : exit / encaminharParaVenda()
+  Aprovado : entry / mudarStatus("APROVADO")
+  Aprovado : do / aprovarOrcamento(orc)
 }
 
 state "Cancelado / Expirado" as Cancelado <<cancelado>> {
-  Cancelado : entry / cancelarReserva()
-  Cancelado : do / registrarMotivoEncerramento()
-  Cancelado : exit / arquivarOrcamento()
+  Cancelado : entry / mudarStatus("CANCELADO")
+  Cancelado : do / expirarOrcamento()
 }
 
-[*] --> Solicitado : solicitarOrcamento(cliente, itens)
-Solicitado --> Elaboracao : analisarOrcamento(orcamento_id)
-Elaboracao --> Pendente : enviarOrcamento(cliente) \n [estoque_disponivel]
-Elaboracao --> Cancelado : cancelarOrcamento(orc) \n [sem_reposicao]
-Pendente --> Aprovado : aceitarOrcamento(cliente) \n [prazo <= 6_meses]
-Pendente --> Cancelado : expirarOrcamento() \n [tempo > 6_meses]
-Pendente --> Cancelado : cancelarReserva()
+[*] --> Solicitado : solicitarOrcamento(orc)
+Solicitado --> Elaboracao : gerarOrcamento(orc)
+Elaboracao --> Pendente : enviarOrcamento() [estoque_disponivel]
+Elaboracao --> Cancelado : cancelarOrcamento(orc) [sem_reposicao]
+Pendente --> Aprovado : aprovarOrcamento(orc) [aceito_e_prazo <= 5_dias]
+Pendente --> Cancelado : cancelarReserva() [recusado_ou_prazo > 5_dias]
 Aprovado --> [*]
 Cancelado --> [*]
 @enduml

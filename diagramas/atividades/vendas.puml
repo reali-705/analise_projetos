@@ -6,7 +6,7 @@ title Diagrama de Atividades - Orçamento e Fechamento de Venda (B&J Distribuido
 start
 :Solicitar orçamento;
 
-|Gestor|
+|Gestor, Vendedor|
 :Verificar estoque e valores;
 
 if () then ([estoque suficiente])
@@ -21,7 +21,7 @@ else ([estoque insuficiente])
 endif
 
 :Registrar reserva de estoque;
--> [aplicar desconto?];
+-> aplicar desconto?;
 if () then ([sim])
   :Aplicar desconto ao orçamento;
 else ([não])
@@ -29,18 +29,21 @@ endif
 :Enviar orçamento ao cliente;
 
 |Cliente|
--> [orçamento aceito?\n(prazo de 6 meses)];
+-> orçamento aceito?\n(prazo de 5 dias);
 if () then ([aceito])
   :Confirmar aceite do orçamento;
 else ([não aceito / expirado])
+  |Gestor, Vendedor|
   :Cancelar orçamento;
   :Liberar reserva de estoque; <<subatividade>>
+  |Cliente|
   :Solicitar novo orçamento;
   stop
 endif
 
 |Gestor|
-:Registrar pagamento efetuado;
+:Aprovar orçamento;
+:Registrar pagamento e vincular venda;
 :Emitir nota fiscal do pedido;
 :Concluir venda;
 stop

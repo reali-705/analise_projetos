@@ -96,9 +96,9 @@ Os diagramas abaixo modelam os fluxos operacionais e regras de decisão do siste
 * **Código-fonte:** [`vendas.puml`](diagramas/atividades/vendas.puml)
 * **Disponibilidade e Desconto:** Verifica o estoque (com opção de reposição externa), registra reserva, aplica desconto se houver e envia o orçamento ao cliente.
 * **Prazo e Faturamento:** Exige aceite em até 6 meses (cancelando e liberando reserva se expirar/recusar) e, após o aceite, registra o pagamento antes de emitir a nota fiscal.
+* **Validade e Reserva:** Após o envio do orçamento ao cliente, a proposta e a reserva de estoque permanecem ativas por até **5 dias**; caso não haja aceite dentro desse prazo, o orçamento é cancelado automaticamente e o saldo reservado retorna ao estoque disponível (`Liberar reserva de estoque`).
 
-> **Nota:** O destaque em **Liberar reserva de estoque** indica uma subatividade acionada quando o orçamento não é aceito ou expira após 6 meses;  
-> consulte [`estoque.puml`](diagramas/atividades/estoque.puml) no ramo `[liberar reserva]` para entender como o saldo reservado retorna ao estoque.
+> **Nota:** O prazo de **5 dias** aplica-se à validade comercial do orçamento e ao bloqueio de saldo em estoque, evitando indisponibilidade prolongada de mercadorias; já o período de **6 meses** refere-se exclusivamente à retenção histórica dos registros de orçamentos cancelados ou expirados antes de seu expurgo administrativo.
 
 <details>
 <summary>Visualizar Diagrama — Orçamento e Fechamento de Venda</summary>
@@ -147,7 +147,7 @@ Os diagramas abaixo modelam os ciclos de vida das entidades centrais do domínio
 
 * **Código-fonte:** [`orcamento.puml`](diagramas/estados/orcamento.puml)
 * **Estados e Negociação:** Acompanha a proposta desde `Solicitado` e `Em Elaboração` (onde são verificados os itens e gerado o documento PDF) até `Pendente de Aceite`, momento em que o estoque é reservado.
-* **Prazo de Validade (6 Meses) e Encerramento:** Transita para `Aprovado` caso o cliente aceite em até 6 meses, ou encerra em `Cancelado / Expirado` se houver recusa, falta de reposição ou expiração do prazo.
+* **Prazo de Validade (5 Dias) e Encerramento:** Transita para `Aprovado` caso o cliente aceite e o gestor aprove em até **5 dias**, ou encerra em `Cancelado / Expirado` se houver recusa, falta de reposição ou expiração do prazo de 5 dias.
 
 > **Nota:** Ao atingir o estado `Aprovado`, o orçamento serve de gatilho inicial para a geração da venda em [`pedido.puml`](diagramas/estados/pedido.puml); caso encerre em `Cancelado / Expirado`, aciona a liberação do saldo bloqueado refletida em [`reserva.puml`](diagramas/estados/reserva.puml).
 
@@ -164,9 +164,9 @@ Os diagramas abaixo modelam os ciclos de vida das entidades centrais do domínio
 
 * **Código-fonte:** [`reserva.puml`](diagramas/estados/reserva.puml)
 * **Bloqueio de Saldo (`Ativa`):** Inicia quando o orçamento entra em fase de envio ao cliente (`reservarEstoque`), mantendo a quantidade bloqueada enquanto a proposta aguarda resposta.
-* **Destino do Saldo (`Consumida` ou `Liberada`):** Converte-se em `Consumida` com baixa definitiva após a confirmação de pagamento da venda, ou retorna ao saldo disponível como `Liberada` em caso de recusa, cancelamento ou expiração após 6 meses.
+* **Destino do Saldo (`Consumida` ou `Liberada`):** Converte-se em `Consumida` com baixa definitiva após a confirmação de pagamento da venda, ou retorna ao saldo disponível como `Liberada` em caso de recusa, cancelamento ou expiração após **5 dias**.
 
-> **Nota:** Este ciclo detalha o comportamento do saldo reservado durante o processo de [`estoque.puml`](diagramas/atividades/estoque.puml) (`[reservar]` e `[liberar reserva]`) e sincroniza a vigência do orçamento com o fechamento da venda.
+> **Nota:** Este ciclo detalha o comportamento do saldo reservado durante o processo de [`diagramas/atividades/estoque.puml`](diagramas/atividades/estoque.puml) (`[reservar]` e `[liberar reserva]`) e sincroniza a vigência de **5 dias** do orçamento ([`diagramas/estados/orcamento.puml`](diagramas/estados/orcamento.puml)) com o fechamento da venda (distinta da retenção de **6 meses** para histórico de registros).
 
 <details>
 <summary>Visualizar Diagrama — Ciclo de Vida da Reserva de Estoque</summary>

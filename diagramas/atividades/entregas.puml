@@ -4,18 +4,19 @@ title Diagrama de Atividades - Fila de Vendas e Entregas (B&J Distribuidora)
 
 |Gestor|
 start
-:Consultar vendas concluídas;
-:Organizar vendas concluídas em fila \n ordenada por data e prioridade;
+:Consultar vendas faturadas;
+:Organizar vendas em fila \n ordenada por data e prioridade;
 :Selecionar venda na fila para entrega;
-if () then ([sem entregador disponível])
+
+-> entregador disponível?;
+while () is ([não])
   :Manter venda na fila principal \n aguardando disponibilidade;
-  stop
-else ([entregador disponível])
-  :Atribuir venda da fila principal \n à subfila do entregador;
-endif
+endwhile ([sim])
+
+:Atribuir venda da fila principal \n à subfila do entregador;
 
 |Entregador|
-:Visualizar entrega atribuída na sua fila;
+:Visualizar entrega atribuída na subfila;
 :Realizar entrega do pedido;
 
 |Gestor|
