@@ -1,0 +1,52 @@
+@startuml pacotes_alinhados
+title Diagrama de Pacotes - B&J Distribuidora
+
+left to right direction
+skinparam shadowing false
+skinparam linetype ortho
+skinparam packageStyle folder
+skinparam nodesep 40
+skinparam ranksep 70
+skinparam DefaultTextAlignment center
+
+skinparam package {
+  BorderColor #666666
+  MinimumWidth 170
+  Padding 12
+}
+
+' === Camadas Principais ===
+package "UI\n " as PUI #E3F2FD {
+}
+
+package "API /\nGateway" as PAPI #EDE7F6 {
+}
+
+package "Módulos de Negócio" as PNeg #FAFAFA {
+  package "Operacional\n " as POper #EFEBE9 {
+  }
+  package "Comercial\n " as PCom #FFF3E0 {
+  }
+  package "Acesso e\nUsuários" as PAcesso #E8F5E9 {
+  }
+  package "Produtos e\nEstoque" as PProd #FCE4EC {
+  }
+
+  ' Grade 2x2 com todas as 5 dependências reais
+  POper -[#6D4C41,dashed]down-> PCom
+  POper -[#6D4C41,dashed]-> PAcesso
+  PCom -[#EF6C00,dashed]right-> PAcesso
+  PCom -[#EF6C00,dashed]-> PProd
+  PAcesso -[#2E7D32,dashed]up-> PProd
+  POper -[hidden]right- PProd
+}
+
+package "Persistência\ne Dados" as PPers #E0F2F1 {
+}
+
+' === Dependências entre Camadas ===
+PUI -[#1565C0,dashed]-> PAPI
+PAPI -[#5E35B1,dashed]-> PNeg
+PNeg -[#78909C,dashed]-> PPers
+
+@enduml
