@@ -80,7 +80,6 @@ analise_projetos/
 ![Diagrama de Implantação - B&J Distribuidora](assets/implantacao.png)
 
 </details>
-```
 
 ---
 
@@ -225,5 +224,35 @@ Os diagramas abaixo modelam os ciclos de vida das entidades centrais do domínio
 <summary>Visualizar Diagrama — Ciclo de Vida da Venda / Pedido</summary>
 
 ![Diagrama de Estados - Ciclo de Vida da Venda / Pedido](assets/estados/pedido.png)
+
+</details>
+
+---
+
+## Diagrama de Componentes
+
+* **Código-fonte:** [`componentes.puml`](diagramas/componentes.puml)
+* **Arquitetura:** Representa os principais componentes de software da B&J Distribuidora e suas responsabilidades.
+* **Comunicação:** Evidencia interfaces fornecidas e consumidas e dependências entre módulos funcionais.
+
+<details>
+<summary>Visualizar Diagrama — Componentes (B&J Distribuidora)</summary>
+
+![Diagrama de Componentes - B&J Distribuidora](assets/componentes.png)
+
+</details>
+
+---
+
+## Diagrama de Pacotes
+
+* **Código-fonte:** [`pacotes.puml`](diagramas/pacotes.puml)
+* **Organização:** Agrupa os elementos por responsabilidade e área do domínio.
+* **Dependências:** Demonstra as relações entre interface, regras de negócio, serviços, infraestrutura e persistência.
+
+<details>
+<summary>Visualizar Diagrama — Pacotes (B&J Distribuidora)</summary>
+
+![Diagrama de Pacotes - B&J Distribuidora](assets/pacotes.png)
 
 </details>
