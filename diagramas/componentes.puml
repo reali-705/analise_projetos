@@ -1,0 +1,109 @@
+@startuml componentes_horizontal
+' !include _estilos.puml
+title Diagrama de Componentes - B&J Distribuidora
+
+left to right direction
+skinparam componentStyle uml1
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 60
+skinparam packageBorderColor #666666
+skinparam componentBackgroundColor #FFFFFF
+skinparam interfaceBackgroundColor #FFFFFF
+
+package "UI" #E3F2FD {
+  component "tela.py" as Tela
+}
+
+package "API / Gateway" #EDE7F6 {
+  interface "IMainAPI" as IAPI
+  component "main.py" as Main
+  IAPI -down- Main
+}
+
+package "Módulos de Negócio" as PNeg #FAFAFA {
+
+  package "Operacional" as POper #EFEBE9 {
+    interface "ILogistica" as ILog
+    component "logistica.py" as Logistica
+    ILog -down- Logistica
+  }
+
+  package "Comercial" as PCom #FFF3E0 {
+    interface "IPedidos" as IPed
+    interface "IVendas" as IVendas
+    interface "IPagamento" as IPag
+    component "pedido.py" as Pedido
+    component "venda.py" as Venda
+    component "pagamento.py" as Pagamento
+    IPed -down- Pedido
+    IVendas -down- Venda
+    IPag -down- Pagamento
+  }
+
+  package "Acesso e Usuários" as PAcesso #E8F5E9 {
+    interface "Autenticavel" as IAuth
+    interface "IGestaoPerfis" as IPerfis
+    component "autenticacao.py" as Auth
+    component "perfis.py" as Perfis
+    IAuth -down- Auth
+    IPerfis -down- Perfis
+  }
+
+  package "Produtos e Estoque" as PProd #FCE4EC {
+    interface "ICatalogo" as ICat
+    interface "IEstoque" as IEst
+    component "catalogo.py" as Catalogo
+    component "estoque.py" as Estoque
+    ICat -down- Catalogo
+    IEst -down- Estoque
+  }
+}
+
+package "Persistência e Dados" as PPers #E0F2F1 {
+  interface "IConexaoDB" as IConn
+  interface "IDriverPG" as IDriver
+  component "conexao.py" as Conexao
+  component "psycopg2\n(Driver PostgreSQL)" as Driver
+  database "dadosdistribuidora" as DB #B2DFDB
+  IConn -right- Conexao
+  IDriver -right- Driver
+  Conexao -[#00695C,dashed]-> IDriver
+  Driver -[#00695C,dashed]right-> DB : SQL / TCP
+}
+
+' === UI -> API ===
+Tela -[#1565C0,dashed]right-> IAPI
+
+' === API -> Interfaces dos Módulos de Negócio ===
+Main -[#5E35B1,dashed]right-> ILog
+Main -[#5E35B1,dashed]right-> IPed
+Main -[#5E35B1,dashed]right-> IVendas
+Main -[#5E35B1,dashed]right-> IAuth
+Main -[#5E35B1,dashed]right-> IPerfis
+Main -[#5E35B1,dashed]right-> ICat
+Main -[#5E35B1,dashed]right-> IEst
+
+' === Dependências internas entre Módulos de Negócio ===
+Logistica -[#6D4C41,dashed]-> IVendas
+Logistica -[#6D4C41,dashed]-> IPerfis
+Pedido -[#EF6C00,dashed]-> IPerfis
+Pedido -[#EF6C00,dashed]-> ICat
+Venda -[#EF6C00,dashed]-> IPed
+Venda -[#EF6C00,dashed]-> ICat
+Venda -[#EF6C00,dashed]-> IPag
+Perfis -[#2E7D32,dashed]-> IAuth
+Perfis -[#2E7D32,dashed]-> ICat
+Catalogo -[#C2185B,dashed]-> IEst
+
+' === Módulos de Negócio -> Interface de Persistência ===
+Logistica -[#78909C,dashed]right-> IConn
+Pedido -[#78909C,dashed]right-> IConn
+Venda -[#78909C,dashed]right-> IConn
+Pagamento -[#78909C,dashed]right-> IConn
+Auth -[#78909C,dashed]right-> IConn
+Perfis -[#78909C,dashed]right-> IConn
+Catalogo -[#78909C,dashed]right-> IConn
+Estoque -[#78909C,dashed]right-> IConn
+
+@enduml
